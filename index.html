@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Your name also appears in these title/meta tags -->
+  <title>Eyeush — Designer & Visual Artist</title>
+  <meta name="description" content="Portfolio of Eyeush — brand identity, UX/UI design, motion and photography.">
+  <meta property="og:title" content="Eyeush — Designer & Visual Artist">
+  <meta property="og:description" content="Brand identity, UX/UI, motion and photography.">
+  <meta property="og:image" content="assets/img/logo.png">
+  <link rel="icon" type="image/png" href="assets/img/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>
+    // hide the hero until the loader intro plays (safety: always show after 12s)
+    document.documentElement.classList.add('js-loading');
+    setTimeout(function () { document.documentElement.classList.remove('js-loading'); }, 12000);
+  </script>
+</head>
+<body data-page="home">
+<main>
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="top">
+    <canvas class="reveal-canvas" aria-hidden="true"></canvas>
+
+    <h1 class="hero__name" data-fit data-site-name></h1>
+    <!-- the floating cat (mascot) sits on this spot, then flies to the corner as you scroll -->
+    <div class="hero__spot" aria-hidden="true"></div>
+
+    <svg class="hero__badge" viewBox="0 0 200 200" aria-hidden="true">
+      <defs><path id="badgePath" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0"/></defs>
+      <circle cx="100" cy="100" r="98" />
+      <text><textPath href="#badgePath" data-badge>DESIGNER ✦ VISUAL ARTIST ✦ INDIA ✦</textPath></text>
+      <path class="hero__badge-star" d="M100 72 L106 94 L128 100 L106 106 L100 128 L94 106 L72 100 L94 94 Z"/>
+    </svg>
+    <p class="hero__sticker"><span data-site="status"></span></p>
+
+    <div class="hero__bottom">
+      <p class="small" data-scramble data-site="role"></p>
+      <p class="small hero__disc" data-scramble>Brand · UX/UI · Motion · Photo</p>
+      <p class="small hero__scroll" data-scramble>Scroll to explore ↓</p>
+    </div>
+  </section>
+
+  <!-- ============ ABOUT ============ -->
+  <section class="about" id="about">
+    <svg class="scribble" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M-20 140 C 260 40, 640 60, 820 120 S 1120 260, 980 330 S 420 330, 300 420 S 520 590, 1240 520" />
+    </svg>
+    <p class="label" data-scramble>(01) About</p>
+    <h2 class="statement" data-statement></h2>
+    <div class="about__cols">
+      <p class="bio" data-site="bio"></p>
+      <div class="about__facts">
+        <p class="small"><span class="muted">Based in</span> <span data-site="location"></span></p>
+        <p class="small status"><i></i><span data-site="status"></span></p>
+        <a class="chip chip--dark" href="#contact">Say hi →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DISCIPLINES ============ -->
+  <section class="skills" id="skills">
+    <p class="label" data-scramble>(02) Disciplines</p>
+    <ol class="skills__list"></ol>
+  </section>
+
+  <!-- ============ MOTION (video sphere — edit clips in assets/js/motion.js) ============ -->
+  <section class="motion" id="motion">
+    <div class="sec-head">
+      <p class="label" data-scramble>(03) Motion</p>
+      <p class="small muted" data-scramble>Showreels, lyric films &amp; ads · Drag to spin · Click to play</p>
+    </div>
+    <!-- data-mode: "ring" (tilted circle that turns on scroll) or "sphere" (ball of videos) -->
+    <div class="sphere" data-mode="ring" aria-label="Motion work: drag to spin, click a video to play it">
+      <div class="sphere__stage"></div>
+      <!-- "THINGS" stays above the ring; "THAT" (from the left) + "MOVE." (from the right) slide in below it on scroll -->
+      <h2 class="sphere__words" aria-label="Things that move">
+        <span class="display sphere__w sphere__w--top" aria-hidden="true">Things</span>
+        <span class="sphere__bottom" aria-hidden="true">
+          <span class="display sphere__w sphere__w--l">That</span>
+          <span class="display sphere__w sphere__w--r">Move<i class="dot-lime">.</i></span>
+        </span>
+      </h2>
+    </div>
+    <div class="sphere-label" aria-hidden="true"></div>
+  </section>
+
+  <!-- ============ WORK (rows) ============ -->
+  <section class="work" id="work">
+    <div class="sec-head">
+      <p class="label" data-scramble>(04) Selected work</p>
+      <h2 class="display sec-head__title">Work<sup data-work-count></sup></h2>
+    </div>
+    <div class="rows"></div>
+    <div class="all-works"><a class="btn-big" href="work.html">See all works <span>→</span></a></div>
+    <div class="row-cursor" aria-hidden="true">View ↗</div>
+  </section>
+
+  <!-- ============ EXPERIENCE ============ -->
+  <section class="exp" id="experience">
+    <div class="sec-head">
+      <p class="label" data-scramble>(05) Experience &amp; recognition</p>
+      <h2 class="display sec-head__title" data-anim="lines">
+        <span class="ln"><span>Been</span></span>
+        <span class="ln"><span>there<i class="dot-lime">.</i></span></span>
+      </h2>
+    </div>
+    <div class="exp__table"></div>
+  </section>
+
+  <!-- ============ PLAYGROUND ============ -->
+  <section class="play" id="playground">
+    <div class="sec-head">
+      <p class="label" data-scramble>(06) Playground</p>
+      <h2 class="display sec-head__title" data-anim="lines">
+        <span class="ln"><span>Side</span></span>
+        <span class="ln"><span>quests<i class="dot-lime">.</i></span></span>
+      </h2>
+    </div>
+    <div class="play__viewport"><div class="play__track"></div></div>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <section class="contact" id="contact">
+    <p class="label" data-scramble>(07) Contact</p>
+    <h2 class="display contact__title" data-anim="lines">
+      <span class="ln"><span>Let's make</span></span>
+      <span class="ln"><span>something</span></span>
+      <span class="ln"><span><em class="hl">loud.</em></span></span>
+    </h2>
+
+    <div class="contact__grid">
+      <div class="contact__l">
+        <p class="small status"><i></i><span data-scramble data-site="status"></span></p>
+        <div>
+          <p class="small" data-scramble style="opacity:.55;margin-bottom:6px">Write directly to:</p>
+          <a class="mail" data-site="email" data-site-href="mailto"></a>
+        </div>
+        <div class="socials"></div>
+        <a class="btn-ghost" data-resume hidden>Download CV ↓</a>
+      </div>
+      <div class="contact__r">
+        <form class="form" novalidate>
+          <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off">
+          <div class="field"><input name="name" type="text" placeholder="Your name" required autocomplete="name"></div>
+          <div class="field"><input name="email" type="email" placeholder="Your email" required autocomplete="email"></div>
+          <div class="field"><textarea name="message" placeholder="Tell me about your project" required></textarea></div>
+          <div class="form__foot">
+            <button class="btn-send" type="submit">Send message →</button>
+            <p class="form__msg" aria-live="polite"></p>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <p class="wordmark" data-fit><span data-site="alias0"></span><span data-site="alias1"></span></p>
+    <div class="foot">
+      <span data-scramble>'<span data-year></span> © All Rights Reserved</span>
+      <span data-scramble>made w/ love, deadlines &amp; one cat</span>
+    </div>
+  </section>
+</main>
+
+<script src="assets/js/site.config.js"></script>
+<script src="assets/js/projects.js"></script>
+<script src="assets/js/motion.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.3.21/dist/lenis.min.js"></script>
+<script src="assets/js/game.js"></script>
+<script src="assets/js/main.js"></script>
+<script src="assets/js/sphere.js"></script>
+</body>
+</html>
