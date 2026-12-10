@@ -826,7 +826,7 @@
     const track = $('.play__track');
     if (!track) return;
     track.innerHTML = (SITE.playground || []).map((m, i) => `
-      <figure class="play__item">
+      <figure class="play__item${m.wide ? ' play__item--wide' : ''}">
         <div class="media">${m.type === 'video'
           ? `<video src="${esc(m.src)}" muted loop playsinline autoplay preload="metadata"></video>`
           : `<img src="${esc(m.src)}" alt="${esc(m.caption || '')}" loading="lazy">`}</div>

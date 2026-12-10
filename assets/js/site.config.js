@@ -53,15 +53,20 @@ window.SITE = {
     { year: "'21", title: "11th & 12th, Science",              org: "Wilson College, Mumbai",          note: "'21 – '23" },
   ],
 
-  // "Playground" strip — motion clips, photos, experiments.
-  // type: "image" or "video" (videos autoplay muted on loop; use .mp4)
+  // "Side quests" strip: posters, mockups, experiments. Files in work/playground/.
+  // type: "image" or "video" (videos autoplay muted on loop; use .mp4). wide: true = landscape card.
   playground: [
-    { type: "image", src: "work/playground/01.svg", caption: "Type study" },
-    { type: "image", src: "work/playground/02.svg", caption: "Poster 03" },
-    { type: "image", src: "work/playground/03.svg", caption: "Motion frame" },
-    { type: "image", src: "work/playground/04.svg", caption: "Street, 35mm" },
-    { type: "image", src: "work/playground/05.svg", caption: "3D render" },
-    { type: "image", src: "work/playground/06.svg", caption: "Logo sketch" },
-    { type: "image", src: "work/playground/07.svg", caption: "Reel cut" },
+    { type: "image", src: "work/playground/01.jpg", caption: "Badimo · bottle & box" },
+    { type: "image", src: "work/playground/02.jpg", caption: "Gleamz · gold grill", wide: true },
+    { type: "image", src: "work/playground/03.jpg", caption: "Maggi · Long. Silky." },
+    { type: "image", src: "work/playground/04.jpg", caption: "IKEA Diwali · bag of bags" },
+    { type: "image", src: "work/playground/05.jpg", caption: "Eyeush · you, on a shelf", wide: true },
+    { type: "image", src: "work/playground/06.jpg", caption: "Maggi · before / after" },
+    { type: "image", src: "work/playground/07.jpg", caption: "Gleamz · hero case" },
+    { type: "image", src: "work/playground/08.jpg", caption: "Tata Salt · station poster" },
+    { type: "image", src: "work/playground/09.jpg", caption: "Gleamz · lookbook", wide: true },
+    { type: "image", src: "work/playground/10.jpg", caption: "IKEA Diwali · ice-cream dabba" },
+    { type: "image", src: "work/playground/11.jpg", caption: "Characters · poster" },
+    { type: "image", src: "work/playground/12.jpg", caption: "Boroline · tube & box", wide: true },
   ],
 };
