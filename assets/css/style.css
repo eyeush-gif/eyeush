@@ -399,7 +399,7 @@ html.js-loading .switch { visibility: hidden; }
 .cw__card p { margin-top: 12px; font-size: 15px; font-weight: 600; line-height: 1.3; }
 .cw__card .cw__how { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; text-align: left; margin: 16px auto 0; max-width: 360px; font-size: 13px; font-weight: 700; }
 .cw__card .cw__how kbd { font: inherit; font-weight: 900; text-transform: uppercase; font-size: 11px; background: var(--fg); color: var(--paper); border-radius: 5px; padding: 3px 7px; justify-self: start; }
-.cw__actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+.cw__actions { display: flex; gap: 8px; justify-content: space-between; flex-wrap: wrap; margin-top: 20px; } /* main action at the left edge, Back to human at the right */
 .cw__actions button, .cw__actions a { font-weight: 900; text-transform: uppercase; font-size: 14px; padding: 11px 18px 10px; border-radius: 99px; border: 2px solid var(--fg); background: var(--paper); transition: transform .3s var(--spring), background .2s; }
 .cw__actions .go { background: var(--accent); box-shadow: 4px 4px 0 var(--fg); }
 .cw__actions button:hover, .cw__actions a:hover { transform: rotate(-3deg) scale(1.04); background: var(--accent); }
