@@ -830,7 +830,6 @@
         <div class="media">${m.type === 'video'
           ? `<video src="${esc(m.src)}" muted loop playsinline autoplay preload="metadata"></video>`
           : `<img src="${esc(m.src)}" alt="${esc(m.caption || '')}" loading="lazy">`}</div>
-        <p class="small"><span>${esc(m.caption || '')}</span><span>(${String(i + 1).padStart(2, '0')})</span></p>
       </figure>`).join('');
     if (!hasGSAP || !window.ScrollTrigger || reduced) return;
     gsap.matchMedia().add('(min-width: 861px)', () => {
