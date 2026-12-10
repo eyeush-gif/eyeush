@@ -15,8 +15,9 @@
   const C = { pink: '#ff3ea5', yellow: '#ffe94d', cyan: '#7fe7ff', lime: '#c6ff00', ink: '#0a0a0a', white: '#ffffff' };
 
   const catImg = new Image(); catImg.src = CAT_SRC;
+  // project covers load only when the cat world is opened (not during the page's first load)
   const covers = {};
-  PROJECTS.forEach(p => { const im = new Image(); im.src = p.cover; covers[p.slug] = im; });
+  const loadCovers = () => PROJECTS.forEach(p => { if (covers[p.slug]) return; const im = new Image(); im.src = p.cover; covers[p.slug] = im; });
 
   let root, cv, ctx, ui = {}, W = 0, H = 0, dpr = 1;
   let built = false, isOpen = false, running = false, raf = 0, last = 0, closeTimer = 0;
@@ -187,6 +188,7 @@
 
   function open() {
     if (isOpen) return;
+    loadCovers();
     if (!built) build();
     clearTimeout(closeTimer);
     isOpen = true;

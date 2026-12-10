@@ -33,7 +33,7 @@
     el.setAttribute("aria-label", `Play ${c.title}`);
     const src = (c.frames && c.frames[0]) || "";
     el.innerHTML = `
-      <img src="${esc(src)}" alt="" decoding="async" draggable="false">
+      <img src="${esc(src)}" alt="" loading="lazy" decoding="async" draggable="false">
       <span class="reel__title" aria-hidden="true"><span class="reel__no">${pad(i + 1)}</span><span class="reel__name">${esc(c.title)}</span></span>
       <span class="reel__meta small" aria-hidden="true">${esc(c.client)} <i>·</i> ${esc(c.year)}</span>`;
     track.appendChild(el);
@@ -199,7 +199,8 @@
     ["uRect", "uRes", "uWarp", "uTex", "uHas", "uImgAspect", "uRadius", "uBorder", "uA", "uDim", "uSize"].forEach(n => (U[n] = gl.getUniformLocation(prog, n)));
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-    slides.forEach(s => {
+    // textures load once the section is within ~1.5 screens, so they don't hold up the page's first load
+    const loadTextures = () => slides.forEach(s => {
       const img = new Image();
       img.decoding = "async";
       img.onload = () => {
@@ -213,6 +214,8 @@
       };
       img.src = s.src;
     });
+    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); loadTextures(); } }, { rootMargin: "150% 0px" });
+    near.observe(root);
     root.classList.add("reel--gl");
   }
   let dpr = 1;
