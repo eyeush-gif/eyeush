@@ -586,3 +586,78 @@ html.js-loading .switch { visibility: hidden; }
 @media (max-width: 860px) {
   .ph__media { height: auto; aspect-ratio: 4 / 3; }
 }
+
+/* =========================================================
+   MOTION — carousel (assets/js/reel.js). Section pins, slides move sideways,
+   bulge while moving (WebGL canvas draws the images; the buttons on top are
+   the click/focus targets and carry the titles).
+   ========================================================= */
+.motion.reel { padding: 0; }
+.reel__stage { position: relative; height: 100vh; height: 100svh; overflow: hidden; user-select: none; --fs-title: 80px; }
+.reel__head { position: absolute; z-index: 3; top: 84px; left: var(--gutter); right: var(--gutter); display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.reel__h { margin: 0; }
+.reel__gl { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.reel__track { position: absolute; inset: 0; z-index: 2; touch-action: pan-y; cursor: grab; }
+.reel.is-dragging .reel__track { cursor: grabbing; }
+.reel__slide {
+  position: absolute; left: 0; top: 0; padding: 0; background: var(--tint);
+  border: 2px solid var(--fg); border-radius: 14px; will-change: transform;
+}
+.reel__slide img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; pointer-events: none; }
+.reel--gl .reel__slide { background: transparent; border-color: transparent; }
+.reel--gl .reel__slide img { opacity: 0; }
+.reel__slide:focus-visible { outline: none; box-shadow: 0 0 0 4px var(--accent), 0 0 0 6px var(--fg); }
+
+/* big title over the top-left corner, client · year under the bottom-right — only on the slide in front */
+.reel__title {
+  position: absolute; left: calc(var(--fs-title) * -.42); top: calc(var(--fs-title) * -.62);
+  display: flex; align-items: flex-start; gap: .25em; pointer-events: none; text-align: left;
+  font-size: var(--fs-title); font-weight: 900; text-transform: uppercase; letter-spacing: -.045em; line-height: .86; white-space: nowrap;
+}
+.reel__no { font-size: 13px; letter-spacing: .02em; line-height: 1; padding-top: .2em; font-weight: 800; }
+.reel__name { background: var(--accent); color: var(--fg); border: 2px solid var(--fg); border-radius: .12em; padding: .06em .12em 0; transform: rotate(-1.5deg); }
+.reel__meta { position: absolute; right: 0; top: calc(100% + 12px); white-space: nowrap; pointer-events: none; }
+.reel__meta i { font-style: normal; opacity: .45; }
+.reel__title, .reel__meta { opacity: 0; transform: translateY(28px); transition: opacity .35s, transform .6s var(--ease); }
+.reel__slide.is-active .reel__title, .reel__slide.is-active .reel__meta { opacity: 1; transform: none; }
+.reel__slide.is-active .reel__meta { transition-delay: .08s; }
+
+/* progress line along the bottom (sits above the HUMAN/CAT switch) */
+.reel__foot { position: absolute; z-index: 3; left: var(--gutter); right: var(--gutter); bottom: 92px; display: flex; align-items: center; gap: 18px; }
+.reel__count { font-variant-numeric: tabular-nums; min-width: 64px; }
+.reel__bar { position: relative; flex: 1; height: 2px; background: var(--line); overflow: hidden; }
+.reel__fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--fg); will-change: transform; }
+
+/* cursor: small dot in the section, grows into a lime PLAY disc over a slide */
+.reel-cursor {
+  position: fixed; left: 0; top: 0; z-index: 120; pointer-events: none;
+  width: 0; height: 0; opacity: 0; transition: opacity .2s;
+}
+.reel-cursor span {
+  position: absolute; left: 0; top: 0; width: 84px; height: 84px; border-radius: 50%;
+  display: grid; place-items: center; translate: -50% -50%;
+  background: var(--fg); border: 2px solid var(--fg); color: transparent;
+  font-size: 13px; font-weight: 900; text-transform: uppercase;
+  scale: .14; transition: scale .4s var(--spring), background .2s, color .2s;
+}
+.reel-cursor.on { opacity: 1; }
+.reel-cursor.play span { scale: 1; background: var(--accent); color: var(--fg); }
+.reel .reel__track, .reel .reel__slide { cursor: none; }
+
+/* fallback (no GSAP / reduced motion): a plain sideways strip */
+.reel--static .reel__stage { height: auto; padding: 120px 0 80px; }
+.reel--static .reel__head { position: static; padding: 0 var(--gutter) 70px; }
+.reel--static .reel__gl, .reel--static .reel__foot { display: none; }
+.reel--static .reel__track { position: static; display: flex; gap: 6vw; overflow-x: auto; padding: 60px var(--gutter) 50px; scroll-snap-type: x mandatory; cursor: auto; touch-action: auto; }
+.reel--static .reel__slide { position: relative; flex: none; width: min(70vw, 720px); aspect-ratio: 16 / 9; scroll-snap-align: start; cursor: pointer; }
+.reel--static .reel__slide--v { width: auto; height: calc(min(70vw, 720px) * 9 / 16); aspect-ratio: 9 / 16; }
+.reel--static .reel__title, .reel--static .reel__meta { opacity: 1; transform: none; }
+.reel--static .reel__title { left: 0; font-size: clamp(32px, 5vw, 72px); }
+
+@media (max-width: 860px) {
+  .reel__hint { display: none; }
+  .reel__foot { bottom: 104px; }
+  .reel__title { left: calc(var(--fs-title) * -.18); }
+}
+/* narrow reel slides: caption starts at the left edge so it doesn't run off-screen */
+.reel__slide--v .reel__meta { right: auto; left: 0; }
