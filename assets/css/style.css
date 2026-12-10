@@ -661,3 +661,54 @@ html.js-loading .switch { visibility: hidden; }
 }
 /* narrow reel slides: caption starts at the left edge so it doesn't run off-screen */
 .reel__slide--v .reel__meta { right: auto; left: 0; }
+
+/* =========================================================
+   BOOK — 3D flip-book on book project pages (assets/js/book.js)
+   ========================================================= */
+.ph__media--book { height: 92vh; height: 92svh; background: var(--bg); overflow: hidden; }
+.book { position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 64px var(--gutter) 70px; --pw: 300px; --ph: 245px; user-select: none; }
+.book__head { text-align: center; display: grid; gap: 4px; }
+.book__title { font-weight: 900; text-transform: uppercase; letter-spacing: -.02em; font-size: 18px; }
+.book__count { color: var(--muted); font-variant-numeric: tabular-nums; }
+.book__view { position: relative; width: calc(var(--pw) * 2); height: var(--ph); perspective: calc(var(--pw) * 7); cursor: pointer; touch-action: pan-y; }
+.book__body { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .9s cubic-bezier(.65, 0, .35, 1); }
+.leaf { position: absolute; left: 50%; top: 0; width: 50%; height: 100%; transform-origin: left center; transform-style: preserve-3d; transition: transform .9s cubic-bezier(.645, .045, .355, 1); }
+.leaf__face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; background: #0a0a0a; }
+.leaf__front { border-radius: 0 5px 5px 0; }
+.leaf__back { transform: rotateY(180deg); border-radius: 5px 0 0 5px; }
+.leaf__face img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+/* gutter shade + light catch while a page turns */
+.leaf__face::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.leaf__front::after { background: linear-gradient(90deg, rgba(0, 0, 0, .55), rgba(255, 255, 255, .06) 3%, transparent 9%); }
+.leaf__back::after { background: linear-gradient(270deg, rgba(0, 0, 0, .55), rgba(255, 255, 255, .06) 3%, transparent 9%); }
+.leaf__face::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(255, 255, 255, .22), transparent 40%, rgba(0, 0, 0, .5)); }
+.leaf.turning .leaf__face::before { animation: leafShade .9s ease-in-out; }
+@keyframes leafShade { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+/* the hard cover is a touch thicker-looking */
+.leaf--front .leaf__front, .leaf--back .leaf__back { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
+/* one soft shadow under whatever part of the book is showing (JS sets --s: 25% closed, 0% open) */
+.book__shadow { position: absolute; top: 14%; bottom: -5%; left: calc(var(--s, 25%) + 1%); right: calc(var(--s, 25%) + 1%); border-radius: 14px; pointer-events: none;
+  background: rgba(0, 0, 0, .38); filter: blur(24px); transition: left .9s cubic-bezier(.65, 0, .35, 1), right .9s cubic-bezier(.65, 0, .35, 1); }
+/* page-block thickness, grows on the side the pages are on */
+.book__edge { position: absolute; top: 3px; bottom: 3px; width: calc(var(--t, 1) * 12px + 1px); transform: translateZ(-1px); transition: width .9s, opacity .4s;
+  background: repeating-linear-gradient(90deg, #1b1b1b 0 1px, #3a3a3a 1px 2px); }
+.book__edge--r { left: 100%; border-radius: 0 4px 4px 0; }
+.book__edge--l { right: 100%; border-radius: 4px 0 0 4px; }
+.book__hint { position: absolute; left: 0; right: 0; top: calc(100% + 14px); text-align: center; color: var(--muted); transition: opacity .3s; pointer-events: none; }
+.book.is-open .book__hint { opacity: 0; }
+/* controls: round − / + like the reference, chapter chips in the book's own colours */
+.book__ui { display: flex; align-items: center; gap: 12px; max-width: 100%; }
+.book__btn { flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--paper); border: 2px solid var(--fg); font-size: 22px; font-weight: 800; line-height: 1; display: grid; place-items: center; transition: background .2s, transform .3s var(--spring); }
+.book__btn:hover { background: var(--accent); transform: scale(1.08); }
+.book__chapters { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 4px 2px; }
+.book__chapters::-webkit-scrollbar { display: none; }
+.book__ch { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px 5px; border-radius: 99px; background: var(--paper); border: 2px solid var(--fg); font-size: 11px; font-weight: 800; text-transform: uppercase; transition: background .2s, transform .3s var(--spring); }
+.book__ch::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--c); border: 1.5px solid var(--fg); }
+.book__ch:hover { transform: translateY(-2px); }
+.book__ch.on { background: var(--c); }
+@media (max-width: 860px) {
+  .ph__media--book { height: 64svh; min-height: 460px; aspect-ratio: auto; }
+  .book { padding: 70px 0 40px; gap: 18px; }
+  .book__ui { width: 100%; padding: 0 var(--gutter); }
+  .book__chapters { flex: 1; }
+}

@@ -36,7 +36,51 @@ function shots(slug, nums, wide = []) {
   }));
 }
 
+/* book projects: book.pages = every page in print order (work/<slug>/pages/p01.jpg …),
+   shown as a 3D flip-book at the top of the project page (assets/js/book.js) */
+const bookPages = (slug, n) => Array.from({ length: n }, (_, i) => `work/${slug}/pages/p${String(i + 1).padStart(2, "0")}.jpg`);
+const bookShots = (slug, nums, wide = []) => nums.map(n => ({ type: "image", src: `work/${slug}/pages/p${String(n).padStart(2, "0")}.jpg`, wide: wide.includes(n) }));
+
 window.PROJECTS = [
+  {
+    slug: "nasa-book",
+    title: "Would You Survive a Day in Space?",
+    client: "Editorial design, Lab 4 VC",
+    year: "2026",
+    category: "Editorial",
+    role: "Concept, Writing, Book design, AR",
+    tools: ["InDesign", "Illustrator", "Photoshop", "MindAR"],
+    cover: "work/nasa-book/cover-front.jpg",
+    featured: true,
+    summary: "You have seen the launch. Everyone has. Nobody shows you the Tuesday. A 60-page book about one ordinary day on the International Space Station: sixteen sunrises, eight jobs, and eight times the book asks you a question. Answer honestly. Nobody is checking.",
+    sections: [
+      { heading: "The idea", text: "Space books sell the rocket. This one follows the day after: floating out of a sleeping bag, wiping, copying checklists, fixing what broke, eating crumbs that never fall, staring at the window, growing lettuce and calling home." },
+      { heading: "The system", text: "Eight orbits, eight chapters (Float, Wipe, Copy, Fix, Crumb, Stare, Grow, Call), each with its own colour, a giant one-word opener and a hard number. Set in Chakra Petch and IBM Plex Mono on black, 11 × 9 in, with real NASA photographs." },
+      { heading: "Print & AR", text: "The cover Earth is printed in metallic silver ink with a gloss spot-UV title. Eight pages carry a QR code that opens an AR moment on top of the printed page, and the book ends with a tick-box count: could you do it again tomorrow?" },
+      { heading: "Credits", text: "Photographs courtesy NASA. Use does not imply endorsement. Cover Earth: NASA EPIC Team (DSCOVR)." },
+    ],
+    book: {
+      front: "work/nasa-book/cover-front.jpg",
+      back: "work/nasa-book/cover-back.jpg",
+      pages: bookPages("nasa-book", 60),
+      ratio: 279.4 / 228.6,
+      // page = printed page number where the chapter opens
+      chapters: [
+        { name: "Float", page: 6, color: "#71c6ef" },
+        { name: "Wipe", page: 12, color: "#47c0b5" },
+        { name: "Copy", page: 18, color: "#a68fc3" },
+        { name: "Fix", page: 24, color: "#f68b28" },
+        { name: "Crumb", page: 30, color: "#ffdd00" },
+        { name: "Stare", page: 36, color: "#a6ce38" },
+        { name: "Grow", page: 42, color: "#f17cb1" },
+        { name: "Call", page: 48, color: "#f27060" },
+      ],
+    },
+    gallery: [
+      { type: "image", src: "work/nasa-book/cover-wrap.jpg", wide: true, caption: "Cover wrap: silver Earth, spot-UV title" },
+      ...bookShots("nasa-book", [6, 14, 36, 40, 42, 48, 57], [36]),
+    ],
+  },
   {
     slug: "demon-post",
     title: "Demon Post",

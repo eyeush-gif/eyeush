@@ -926,7 +926,7 @@
     const meta = [['Client', p.client], ['Year', p.year], ['Category', p.category], ['Role', p.role], ['Tools', (p.tools || []).join(', ')]];
     root.innerHTML = `
       <header class="ph">
-        <div class="ph__media">${p.coverVideo ? media({ type: 'video', src: p.coverVideo }) : `<img src="${esc(p.cover)}" alt="${esc(p.title)}">`}
+        <div class="ph__media${p.book ? ' ph__media--book' : ''}">${p.book ? '<div class="book"></div>' : p.coverVideo ? media({ type: 'video', src: p.coverVideo }) : `<img src="${esc(p.cover)}" alt="${esc(p.title)}">`}
           <div class="ph__actions"><a class="chip" href="index.html#contact">Get in touch</a><a class="chip chip--dark" href="work.html">← All works</a></div></div>
         <div class="ph__bar">
           <div><span class="chip ph__cat">(${String(i + 1).padStart(2, '0')}) ${esc(p.category || '')}</span><h1 class="ph__title" data-anim="lines"><span class="ln"><span>${esc(p.title)}</span></span></h1></div>
@@ -950,9 +950,13 @@
         <p class="small">Next project →</p>
         <span class="display xl">${esc(next.title)}</span>
       </a>`;
-    if (hasGSAP && window.ScrollTrigger && !reduced) {
+    // book projects: the hero is a 3D flip-book (assets/js/book.js) instead of a cover image
+    if (p.book && window.initBook) initBook($('.book', root), p.book, p.title);
+    if (hasGSAP && window.ScrollTrigger && !reduced && !p.book) {
       gsap.from('.ph__media img, .ph__media video', { scale: 1.15, duration: 1.8, ease: 'expo.out' });
       gsap.to('.ph__media img, .ph__media video', { yPercent: 18, ease: 'none', scrollTrigger: { trigger: '.ph', start: 'top top', end: 'bottom top', scrub: true } });
+    }
+    if (hasGSAP && window.ScrollTrigger && !reduced) {
       $$('.mosaic figure, .ps__img, .ps__section', root).forEach(f => gsap.from(f, { y: 60, opacity: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: f, start: 'top 92%' } }));
     }
   }
