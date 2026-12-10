@@ -872,15 +872,27 @@
     const list = $('.list');
     if (!list) return;
     document.title = `All Works — ${fullName}`;
-    list.innerHTML = PROJECTS.map((p, i) => `
-      <a class="list__row" href="project.html?p=${encodeURIComponent(p.slug)}" data-cat="${esc(p.category)}" data-cover="${esc(p.cover)}">
+    // projects, then the motion clips from motion.js (they open in the video popup from reel.js)
+    const MOTION = window.MOTION || [];
+    const rows = [
+      ...PROJECTS.map(p => ({ href: `project.html?p=${encodeURIComponent(p.slug)}`, title: p.title, cat: p.category, year: p.year, cover: p.cover })),
+      ...MOTION.map((m, k) => ({ href: '#motion', title: m.title, cat: 'Motion', year: m.year, cover: (m.frames || [])[0] || '', motion: k })),
+    ];
+    list.innerHTML = rows.map((r, i) => `
+      <a class="list__row${r.motion != null ? ' list__row--motion' : ''}" href="${esc(r.href)}" data-cat="${esc(r.cat)}" data-cover="${esc(r.cover)}"${r.motion != null ? ` data-motion="${r.motion}"` : ''}>
         <span class="small">${String(i + 1).padStart(2, '0')}</span>
-        <span class="list__title">${esc(p.title)}</span>
-        <span class="small cat-col">${esc(p.category)}</span>
-        <span class="small year-col">${esc(p.year)}</span>
-        <span class="arrow">→</span>
+        <span class="list__title">${esc(r.title)}</span>
+        <span class="small cat-col">${esc(r.cat)}</span>
+        <span class="small year-col">${esc(r.year)}</span>
+        <span class="arrow">${r.motion != null ? '▶' : '→'}</span>
       </a>`).join('');
-    const cats = ['All', ...new Set(PROJECTS.map(p => p.category))];
+    list.addEventListener('click', e => {
+      const r = e.target.closest('[data-motion]');
+      if (!r || !window.__openMotion) return;
+      e.preventDefault();
+      window.__openMotion(+r.dataset.motion);
+    });
+    const cats = ['All', ...new Set(rows.map(r => r.cat))];
     const fb = $('.filters');
     fb.innerHTML = cats.map((c, i) => `<button class="${i ? '' : 'on'}" data-f="${esc(c)}">${esc(c)}</button>`).join('');
     fb.addEventListener('click', e => {

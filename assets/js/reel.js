@@ -10,18 +10,20 @@
    ========================================================= */
 (function () {
   const CLIPS = window.MOTION || [];
-  const root = document.querySelector(".reel");
-  if (!root || !CLIPS.length) return;
-  const stage = root.querySelector(".reel__stage");
-  const track = root.querySelector(".reel__track");
-  const canvas = root.querySelector(".reel__gl");
-  const fill = root.querySelector(".reel__fill");
-  const count = root.querySelector(".reel__count");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const fine = matchMedia("(pointer:fine)").matches;
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const pad = i => String(i).padStart(2, "0");
   const N = CLIPS.length;
+  if (!N) return;
+  const root = document.querySelector(".reel");
+  // pages without the carousel (e.g. All works) still get the video popup: window.__openMotion(i)
+  if (!root) { buildModal(); return; }
+  const stage = root.querySelector(".reel__stage");
+  const track = root.querySelector(".reel__track");
+  const canvas = root.querySelector(".reel__gl");
+  const fill = root.querySelector(".reel__fill");
+  const count = root.querySelector(".reel__count");
 
   /* ---------- slides (DOM: click/focus targets, titles, fallback images) ---------- */
   const slides = CLIPS.map((c, i) => {
