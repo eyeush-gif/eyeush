@@ -558,5 +558,34 @@
     draw(now);
   }
 
-  window.CatWorld = { open, close, get isOpen() { return isOpen; }, get state() { return state; } };
+  /* ---------- still picture of the world (used by the hero cursor trail in main.js) ----------
+     Paints sky, stars, moon, clouds, rooftops and a few fish + cucumbers onto any 2D canvas.
+     The scene is laid out once per size; `t` (ms) only moves twinkles, window flicker and drift. */
+  let still = null;
+  function paintStill(target, w, h, t = performance.now()) {
+    const keep = { ctx, W, H, layers, stars, clouds, G };
+    ctx = target.getContext('2d'); W = w; H = h;
+    if (!still || still.w !== w || still.h !== h) {
+      layers = [
+        { f: 0.12, color: '#2a1561', edge: 'rgba(255,62,165,.35)', min: 0.16, max: 0.34, items: genRoofs(0.16, 0.34, 1) },
+        { f: 0.42, color: '#0a0a0a', edge: C.pink, min: 0.07, max: 0.2, items: genRoofs(0.07, 0.2, 2) },
+      ];
+      stars = Array.from({ length: Math.round(W * H / 9000) }, () => ({ x: rand(0, W), y: rand(0, H * 0.75), r: rand(0.6, 2.2), tw: rand(0, 6) }));
+      clouds = Array.from({ length: 6 }, (_, i) => ({ x: rand(0, W), y: rand(H * 0.1, H * 0.55), s: rand(0.6, 1.4), seed: i * 7 }));
+      const r = clamp(H * 0.15, 64, 140);
+      const items = [];
+      // fish and cucumbers spread over the sky, kept clear of the moon (top right)
+      [[0.12, 0.3], [0.34, 0.16], [0.56, 0.42], [0.9, 0.55], [0.24, 0.62], [0.7, 0.2]].forEach(([x, y], i) =>
+        items.push({ type: 'fish', x: W * x, y: H * y, r: r * 0.17, ph: i * 1.7 }));
+      [[0.46, 0.24], [0.8, 0.44], [0.08, 0.5]].forEach(([x, y], i) =>
+        items.push({ type: 'cuc', x: W * x, y: H * y, len: r * 0.75, rot: 0.6 + i * 1.9 }));
+      still = { w, h, layers, stars, clouds, items };
+    }
+    ({ layers, stars, clouds } = still);
+    G = { shake: 0, dist: t * 0.02, lines: [], items: still.items, trail: [], parts: [], size: catSize(), cat: { x: -1e4, y: -1e4, rot: 0, inv: 0 }, zooming: false };
+    draw(t);
+    ({ ctx, W, H, layers, stars, clouds, G } = keep);
+  }
+
+  window.CatWorld = { open, close, paintStill, get isOpen() { return isOpen; }, get state() { return state; } };
 })();

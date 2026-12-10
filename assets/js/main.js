@@ -403,7 +403,7 @@
     const PUSH     = 0.55;   // how much the mouse movement drags the ink along
     const WOBBLE   = 2.2;    // organic wobble of the edges
     const INK      = 3.0;    // ink strength at the cursor
-    const SIZE     = 1.0;    // brush size multiplier
+    const SIZE     = 1.35;   // brush size multiplier (bigger window into the cat world)
     const T_HALO = 0.22, T_LIME = 0.48, T_IMG = 0.95; // ink levels where each ring starts
     const SIM = 320;         // simulation resolution (short side)
 
@@ -532,26 +532,24 @@
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     };
 
-    // project image texture (rasterised through a 2D canvas so SVG/JPG/PNG/WebP all work)
+    // the trail reveals the CAT WORLD (night sky, moon, rooftops — painted by game.js) across the whole hero
     let W = 0, H = 0, dpr = 1;
     const imgTex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, imgTex); texParams();
-    const raster = document.createElement('canvas');
     let hasImg = false;
-    const uploadImg = (im, w, h) => {
-      if (!im || !im.complete || !im.naturalWidth) return false;
-      raster.width = Math.max(1, Math.round(w * dpr)); raster.height = Math.max(1, Math.round(h * dpr));
-      const g = raster.getContext('2d');
-      g.fillStyle = '#0a0a0a'; g.fillRect(0, 0, raster.width, raster.height);
-      g.drawImage(im, 0, 0, raster.width, raster.height);
+
+    const world = document.createElement('canvas');
+    let frame = null, lastPaint = 0;
+    const paintWorld = t => {
+      if (!window.CatWorld || !CatWorld.paintStill) return false;
+      world.width = Math.max(1, Math.round(W * dpr)); world.height = Math.max(1, Math.round(H * dpr));
+      const g = world.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      CatWorld.paintStill(world, W, H, t);
       gl.bindTexture(gl.TEXTURE_2D, imgTex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, raster);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, world);
+      lastPaint = t;
       return true;
     };
-
-    const imgs = [];
-    PROJECTS.forEach(p => { if (!p.cover) return; const im = new Image(); im.src = p.cover; imgs.push(im); });
-    let imgIndex = 0, frame = null;
 
     function resize() {
       dpr = Math.min(devicePixelRatio || 1, 1.5);
@@ -564,7 +562,7 @@
         [A, B].forEach(t => { if (t) { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fbo); } });
         A = target(w, h); B = target(w, h); simW = w; simH = h;
       }
-      if (frame) hasImg = uploadImg(frame.im, frame.w, frame.h);
+      if (frame) { frame.w = W; frame.h = H; hasImg = paintWorld(performance.now()); }
     }
     resize();
     addEventListener('resize', resize);
@@ -580,13 +578,9 @@
       if (x < 0 || y < 0 || x > r.width || y > Math.min(r.height, H)) { m.init = false; return; } // listen on window so the big cat doesn't block the trail
       const now = performance.now();
       if (!frame || now - lastMove > LIFE_MS) {
-        // new stroke -> next project image in a frame near the cursor
-        const im = imgs.length ? imgs[imgIndex++ % imgs.length] : null;
-        const fw = Math.min(W * 0.5, 760);
-        const ratio = im && im.naturalWidth ? im.naturalHeight / im.naturalWidth : 0.62;
-        const fh = fw * ratio;
-        frame = { im, w: fw, h: fh, x: Math.max(16, Math.min(W - fw - 16, x - fw / 2)), y: Math.max(16, Math.min(H - fh - 16, y - fh / 2)) };
-        hasImg = uploadImg(im, fw, fh);
+        // new stroke -> the cat world fills the whole hero behind the trail
+        frame = { x: 0, y: 0, w: W, h: H };
+        hasImg = paintWorld(now);
       }
       const u = x / W, v = 1 - y / H;
       const dt = Math.max((now - m.t) / 1000, 0.004); m.t = now;
@@ -630,7 +624,7 @@
       gl.uniform1f(pStep.u.uWobble, WOBBLE); gl.uniform1f(pStep.u.uTime, now / 1000);
       draw(B); swap();
 
-      if (frame && !hasImg && frame.im && frame.im.complete) hasImg = uploadImg(frame.im, frame.w, frame.h);
+      if (frame && now - lastPaint > 180) hasImg = paintWorld(now); // ~5 fps is enough for twinkling stars + flickering windows
       gl.useProgram(pShow.p);
       gl.uniform1i(pShow.u.uField, bindTex(0, A.tex));
       gl.uniform1i(pShow.u.uImg, bindTex(1, imgTex));
@@ -665,7 +659,7 @@
     return true;
   }
 
-  /* ---------- Hero: cursor trail that reveals your work ---------- */
+  /* ---------- Hero: cursor trail that reveals the cat world ---------- */
   function initReveal() {
     let canvas = $('.reveal-canvas');
     if (!canvas || !finePointer || reduced) return;
@@ -678,9 +672,14 @@
     const tmp = mk();
     let W = 0, H = 0, dpr = 1;
 
-    const imgs = [];
-    PROJECTS.forEach(p => { if (!p.cover) return; const im = new Image(); im.src = p.cover; imgs.push(im); });
-    let imgIndex = 0, frame = null, lastMove = 0;
+    const world = mk();
+    let frame = null, lastMove = 0, lastPaint = 0;
+    const paintWorld = t => {
+      if (!window.CatWorld || !CatWorld.paintStill) return;
+      world.width = Math.round(W * dpr); world.height = Math.round(H * dpr);
+      world.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+      CatWorld.paintStill(world, W, H, t); lastPaint = t;
+    };
     const haloColor = getComputedStyle(document.documentElement).getPropertyValue('--halo').trim() || '#ececec';
 
     function resize() {
@@ -712,12 +711,8 @@
       if (x < 0 || y < 0 || x > r.width || y > Math.min(r.height, H)) return; // listen on window so the big cat doesn't block the trail
       const now = performance.now();
       if (!frame || (now - lastMove > 1200 && !points.length)) {
-        // new stroke → next project image in a frame near the cursor
-        const im = imgs.length ? imgs[imgIndex++ % imgs.length] : null;
-        const fw = Math.min(W * 0.5, 760);
-        const ratio = im && im.naturalWidth ? im.naturalHeight / im.naturalWidth : 0.62;
-        const fh = fw * ratio;
-        frame = { im, w: fw, h: fh, x: Math.max(16, Math.min(W - fw - 16, x - fw / 2)), y: Math.max(16, Math.min(H - fh - 16, y - fh / 2)) };
+        // new stroke → the cat world fills the hero behind the trail
+        frame = true; paintWorld(now);
         brush = { x, y };
       }
       if (!brush) brush = { x, y };
@@ -797,10 +792,10 @@
       drawMask(layers.img, 'img', now);
       composite(layers.halo, g => { g.fillStyle = haloColor; g.fillRect(0, 0, W, H); });
       composite(layers.lime, g => { g.fillStyle = '#c6ff00'; g.fillRect(0, 0, W, H); });
+      if (now - lastPaint > 180) paintWorld(now);
       composite(layers.img, g => {
-        g.fillStyle = '#0a0a0a';
-        g.fillRect(frame.x - 14, frame.y - 14, frame.w + 28, frame.h + 28);
-        if (frame.im && frame.im.complete && frame.im.naturalWidth) g.drawImage(frame.im, frame.x, frame.y, frame.w, frame.h);
+        g.fillStyle = '#0c0724'; g.fillRect(0, 0, W, H);
+        if (world.width) g.drawImage(world, 0, 0, W, H);
       });
     })();
   }
