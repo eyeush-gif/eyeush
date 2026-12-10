@@ -45,14 +45,12 @@ window.SITE = {
     { label: "LinkedIn",  short: "in", url: "https://linkedin.com/" },   // PLACEHOLDER
   ],
 
-  // "Experience & Recognition" table. Rows with the same year are grouped.
+  // "Experience & Education" table (newest first). Rows with the same year are grouped.
   experience: [
-    { year: "'26", title: "Freelance",              org: "Brand & UX projects",   note: "Ongoing" },
-    { year: "'25", title: "Goa Tourism Campaign",   org: "Demon Post",            note: "Campaign Lead" },
-    { year: "'25", title: "Design Internship",      org: "Studio Name",           note: "Intern" },        // PLACEHOLDER
-    { year: "'25", title: "College Design Fest",    org: "Poster Competition",    note: "1st Place" },     // PLACEHOLDER
-    { year: "'24", title: "Google UX Certificate",  org: "Coursera",              note: "Certified" },     // PLACEHOLDER
-    { year: "'24", title: "B.Des / Degree",         org: "Your College",          note: "Student" },       // PLACEHOLDER
+    { year: "'26", title: "Freelance",                         org: "Brand & UX projects",             note: "Ongoing" },
+    { year: "'25", title: "Internship",                        org: "Dojo, create. communicate.",      note: "2 months" },
+    { year: "'23", title: "Diploma in Visual Communication",   org: "Ecole Intuit Lab, Mumbai",        note: "'23 – now" },
+    { year: "'21", title: "11th & 12th, Science",              org: "Wilson College, Mumbai",          note: "'21 – '23" },
   ],
 
   // "Playground" strip — motion clips, photos, experiments.
