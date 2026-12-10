@@ -54,19 +54,19 @@ window.SITE = {
   ],
 
   // "Side quests" strip: posters, mockups, experiments. Files in work/playground/.
-  // type: "image" or "video" (videos autoplay muted on loop; use .mp4). wide: true = landscape card.
+  // type: "image" or "video" (videos autoplay muted on loop; use .mp4). ratio = the image's width / height, so the card fits it exactly (no cropping).
   playground: [
-    { type: "image", src: "work/playground/01.jpg", caption: "Badimo · bottle & box" },
-    { type: "image", src: "work/playground/02.jpg", caption: "Gleamz · gold grill", wide: true },
-    { type: "image", src: "work/playground/03.jpg", caption: "Maggi · Long. Silky." },
-    { type: "image", src: "work/playground/04.jpg", caption: "IKEA Diwali · bag of bags" },
-    { type: "image", src: "work/playground/05.jpg", caption: "Eyeush · you, on a shelf", wide: true },
-    { type: "image", src: "work/playground/06.jpg", caption: "Maggi · before / after" },
-    { type: "image", src: "work/playground/07.jpg", caption: "Gleamz · hero case" },
-    { type: "image", src: "work/playground/08.jpg", caption: "Tata Salt · station poster" },
-    { type: "image", src: "work/playground/09.jpg", caption: "Gleamz · lookbook", wide: true },
-    { type: "image", src: "work/playground/10.jpg", caption: "IKEA Diwali · ice-cream dabba" },
-    { type: "image", src: "work/playground/11.jpg", caption: "Characters · poster" },
-    { type: "image", src: "work/playground/12.jpg", caption: "Boroline · tube & box", wide: true },
+    { type: "image", src: "work/playground/01.jpg", caption: "Badimo · bottle & box", ratio: "1120 / 1400" },
+    { type: "image", src: "work/playground/02.jpg", caption: "Gleamz · gold grill", ratio: "1400 / 933" },
+    { type: "image", src: "work/playground/03.jpg", caption: "Maggi · Long. Silky.", ratio: "990 / 1400" },
+    { type: "image", src: "work/playground/04.jpg", caption: "IKEA Diwali · bag of bags", ratio: "1080 / 1350" },
+    { type: "image", src: "work/playground/05.jpg", caption: "Eyeush · you, on a shelf", ratio: "1400 / 933" },
+    { type: "image", src: "work/playground/06.jpg", caption: "Maggi · before / after", ratio: "990 / 1400" },
+    { type: "image", src: "work/playground/07.jpg", caption: "Gleamz · hero case", ratio: "1120 / 1400" },
+    { type: "image", src: "work/playground/08.jpg", caption: "Tata Salt · station poster", ratio: "1395 / 1257" },
+    { type: "image", src: "work/playground/09.jpg", caption: "Gleamz · lookbook", ratio: "1400 / 1050" },
+    { type: "image", src: "work/playground/10.jpg", caption: "IKEA Diwali · ice-cream dabba", ratio: "1080 / 1350" },
+    { type: "image", src: "work/playground/11.jpg", caption: "Characters · poster", ratio: "520 / 676" },
+    { type: "image", src: "work/playground/12.jpg", caption: "Boroline · tube & box", ratio: "1400 / 980" },
   ],
 };

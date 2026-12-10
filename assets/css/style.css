@@ -260,13 +260,11 @@ html.js-loading .switch { visibility: hidden; }
 .play .sec-head { padding-left: var(--gutter); padding-right: var(--gutter); }
 .play__viewport { overflow: hidden; }
 .play__track { display: flex; gap: 18px; padding: 0 var(--gutter); width: max-content; will-change: transform; }
-.play__item { width: clamp(220px, 24vw, 380px); flex: none; }
-/* landscape mockups: same card height as the 4:5 ones */
-.play__item--wide { width: clamp(330px, 45vw, 712px); }
-.play__item.play__item--wide .media { aspect-ratio: 3 / 2; }
+.play__item { flex: none; }
 .play__item:nth-child(odd) { transform: rotate(-1.5deg); }
 .play__item:nth-child(even) { transform: rotate(1.5deg) translateY(30px); }
-.play__item .media { aspect-ratio: 4/5; background: var(--tint); overflow: hidden; border: 2px solid var(--fg); border-radius: 14px; box-shadow: 6px 6px 0 var(--fg); }
+/* every card takes its image's own shape (--ar from site.config.js), all at one height */
+.play__item .media { height: clamp(275px, 30vw, 475px); aspect-ratio: var(--ar, 4 / 5); background: var(--tint); overflow: hidden; border: 2px solid var(--fg); border-radius: 14px; box-shadow: 6px 6px 0 var(--fg); }
 .play__item .media img, .play__item .media video { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
 .play__item:hover .media img, .play__item:hover .media video { transform: scale(1.05); }
 .play__item p { margin-top: 10px; display: flex; justify-content: space-between; }
@@ -451,8 +449,7 @@ html.js-loading .switch { visibility: hidden; }
   .ph__quick { text-align: left; }
   .mosaic figure, .mosaic figure:nth-child(n) { grid-column: 1 / -1; }
   .play__viewport { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
-  .play__item { width: 64vw; }
-  .play__item--wide { width: 92vw; }
+  .play__item .media { height: 80vw; }
   .preview { display: none; }
   .cw__keys { display: none; }
   .cw__zoomies { display: grid; place-items: center; }
