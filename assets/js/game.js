@@ -22,7 +22,7 @@
   let built = false, isOpen = false, running = false, raf = 0, last = 0, closeTimer = 0;
   let state = 'intro';            // intro | play | pause | over | win
   let G = null;                   // game state
-  let layers = [], stars = [], clouds = [];
+  let world = null;               // pixel-art city (see buildWorld)
   const input = { keys: {}, zoom: false, px: null, py: null };
 
   /* ---------- build the overlay once ---------- */
@@ -114,26 +114,9 @@
     W = innerWidth; H = innerHeight;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    // background layers: far + near rooftops
-    layers = [
-      { f: 0.12, color: '#2a1561', edge: 'rgba(255,62,165,.35)', min: 0.16, max: 0.34, items: genRoofs(0.16, 0.34, 1) },
-      { f: 0.42, color: '#0a0a0a', edge: C.pink, min: 0.07, max: 0.2, items: genRoofs(0.07, 0.2, 2) },
-    ];
-    stars = Array.from({ length: Math.round(W * H / 9000) }, () => ({ x: rand(0, W), y: rand(0, H * 0.75), r: rand(0.6, 2.2), tw: rand(0, 6) }));
-    clouds = Array.from({ length: 6 }, (_, i) => ({ x: rand(0, W), y: rand(H * 0.1, H * 0.55), s: rand(0.6, 1.4), seed: i * 7 }));
+    if (!world || world.w !== W || world.h !== H) world = buildWorld(W, H);
     if (G) { G.cat.x = clamp(G.cat.x, 0, W); G.cat.y = clamp(G.cat.y, 0, H); }
   }
-  function genRoofs(min, max, seed) {
-    const out = []; let x = 0, i = 0;
-    const L = Math.max(W, 900) * 2.2;
-    while (x < L) {
-      const w = (60 + hash(seed * 99 + i) * 150) * (H / 800 + 0.3);
-      out.push({ x, w, h: H * (min + hash(seed * 31 + i * 3) * (max - min)), roof: Math.floor(hash(seed * 7 + i * 5) * 4), seed: seed * 1000 + i });
-      x += w + hash(seed + i * 11) * 14; i++;
-    }
-    return { list: out, L: x };
-  }
-
   function catSize() { const h = clamp(H * 0.15, 64, 140); return { h, w: h * 367 / 388 }; }
 
   function reset() {
@@ -342,6 +325,160 @@
     }
   }
 
+  /* ---------- the world: pixel-art city at night ----------
+     Painted at low resolution (one "pixel" = P screen px) and scaled up without smoothing.
+     Sky + moon are baked once per size; three skyline layers are baked into wide tiles
+     that scroll at different speeds (parallax). Colours = the cat world's own palette. */
+  const PAL = {
+    sky: ['#0c0724', '#2b1466', '#8a2c8f'],
+    far: '#45196e', farRim: '#5e2381', farWin: ['#ff3ea5', '#8a2c8f'],
+    mid: '#2a1561', midRim: '#5b2a86', midWin: [C.yellow, C.pink],
+    near: '#0a0a0a', nearRim: C.pink, nearWin: [C.yellow, C.pink],
+  };
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  const rgb = hx => [1, 3, 5].map(i => parseInt(hx.slice(i, i + 2), 16));
+  const mkCanvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+
+  function buildWorld(w, h) {
+    const P = Math.max(3, Math.round(h / 230));
+    const pw = Math.ceil(w / P), ph = Math.ceil(h / P);
+
+    // sky: banded gradient with ordered dither, like a pixel-art backdrop
+    const sky = mkCanvas(pw, ph), sg = sky.getContext('2d');
+    const im = sg.createImageData(pw, ph), stops = PAL.sky.map(rgb), BANDS = 16;
+    for (let y = 0; y < ph; y++) for (let x = 0; x < pw; x++) {
+      let t = y / (ph - 1);
+      t = Math.floor(t * BANDS + BAYER[(y & 3) * 4 + (x & 3)] / 16) / BANDS;
+      t = clamp(t, 0, 1);
+      const [a, b, k] = t < 0.55 ? [stops[0], stops[1], t / 0.55] : [stops[1], stops[2], (t - 0.55) / 0.45];
+      const o = (y * pw + x) * 4;
+      for (let c = 0; c < 3; c++) im.data[o + c] = a[c] + (b[c] - a[c]) * k;
+      im.data[o + 3] = 255;
+    }
+    sg.putImageData(im, 0, 0);
+    // streaky clouds near the horizon
+    for (let i = 0; i < 110; i++) {
+      const y = Math.round(ph * (0.16 + hash(i * 3.1) * 0.4));
+      const x = Math.round(hash(i * 7.7) * pw), len = 6 + Math.round(hash(i * 1.3) * 46);
+      sg.fillStyle = i % 3 ? 'rgba(255,62,165,.24)' : 'rgba(255,170,220,.2)';
+      sg.fillRect(x, y, len, 1 + (i % 4 === 0));
+      sg.fillRect(x + 3, y - 1, Math.max(2, len - 8), 1);
+    }
+    // lime moon, low in the sky so the skyline cuts across it
+    const r = Math.round(Math.min(pw, ph) * 0.12), mx = Math.round(pw * 0.74), my = Math.round(ph * 0.4);
+    const disc = (rr, col) => { sg.fillStyle = col; for (let dy = -rr; dy <= rr; dy++) { const hw = Math.round(Math.sqrt(rr * rr - dy * dy)); sg.fillRect(mx - hw, my + dy, hw * 2 + 1, 1); } };
+    for (let g = 7; g >= 2; g--) disc(r + g * 2, `rgba(198,255,0,${0.05 + (7 - g) * 0.012})`);
+    disc(r + 1, C.ink); disc(r, C.lime);
+    sg.fillStyle = '#a9d900';
+    [[-0.3, -0.2, 0.2], [0.28, 0.12, 0.14], [-0.05, 0.4, 0.11], [0.35, -0.4, 0.08]].forEach(([a, b, s]) => {
+      const cr = Math.max(1, Math.round(s * r)), cx = mx + Math.round(a * r), cy = my + Math.round(b * r);
+      for (let dy = -cr; dy <= cr; dy++) { const hw = Math.round(Math.sqrt(cr * cr - dy * dy)); sg.fillRect(cx - hw, cy + dy, hw * 2 + 1, 1); }
+    });
+    // retro bands across the moon
+    sg.fillStyle = PAL.sky[1];
+    [0.35, 0.55, 0.72].forEach((f, i) => sg.fillRect(mx - r, my + Math.round(f * r), r * 2 + 1, 1 + (i > 0)));
+
+    const stars = Array.from({ length: Math.round(pw * ph / 260) }, (_, i) => ({ x: Math.floor(hash(i * 9.1) * pw), y: Math.floor(hash(i * 4.3) * ph * 0.5), tw: hash(i * 2.2) * 6, big: hash(i * 5.5) > 0.88, c: i % 9 === 0 ? C.yellow : C.white }));
+
+    const defs = [
+      { f: 0.06, body: PAL.far, rim: PAL.farRim, win: PAL.farWin, lit: 0.05, hMin: 0.26, hMax: 0.54, wMin: 7, wMax: 20, gap: [1, 4], seed: 11 },
+      { f: 0.16, body: PAL.mid, rim: PAL.midRim, win: PAL.midWin, lit: 0.12, hMin: 0.15, hMax: 0.38, wMin: 10, wMax: 26, gap: [1, 5], seed: 23 },
+      { f: 0.42, body: PAL.near, rim: PAL.nearRim, win: PAL.nearWin, lit: 0.2, hMin: 0.09, hMax: 0.3, wMin: 14, wMax: 34, gap: [3, 10], seed: 37, ground: true },
+    ];
+    const layers = defs.map(d => buildLayer(d, pw, ph));
+    return { P, pw, ph, sky, stars, layers, pix: mkCanvas(pw, ph), w, h };
+  }
+
+  function buildLayer(d, pw, ph) {
+    const L = Math.max(pw * 2, 640), tile = mkCanvas(L, ph), g = tile.getContext('2d'), lights = [];
+    const sc = Math.max(0.8, pw / 480);
+    let x = 0, i = 0;
+    while (true) {
+      const s = d.seed * 1000 + i;
+      const bw = Math.round((d.wMin + hash(s) * (d.wMax - d.wMin)) * sc);
+      if (x + bw > L - 2) break;
+      const bh = Math.round(ph * (d.hMin + hash(s + 0.5) * (d.hMax - d.hMin)));
+      building(g, x, bw, bh, ph, d, s, lights);
+      x += bw + d.gap[0] + Math.round(hash(s + 0.9) * (d.gap[1] - d.gap[0]));
+      i++;
+    }
+    if (d.ground) { g.fillStyle = d.body; g.fillRect(0, ph - Math.round(ph * 0.05), L, ph); }
+    return { f: d.f, tile, L, lights };
+  }
+
+  function building(g, x, bw, bh, ph, d, s, lights) {
+    const top = ph - bh, type = Math.floor(hash(s + 0.21) * 5);
+    g.fillStyle = d.body;
+    g.fillRect(x, top, bw, bh);
+    // roof shapes
+    let peak = top;
+    if (type === 0 && bw > 8) { // tower: setback + spire + antenna
+      const sw = Math.round(bw * 0.6), sx = x + Math.round((bw - sw) / 2), sh = Math.round(bh * 0.12);
+      g.fillRect(sx, top - sh, sw, sh);
+      const tw = Math.max(3, Math.round(sw * 0.5)), tx = x + Math.round((bw - tw) / 2);
+      for (let k = 0; k < tw; k++) { const ww = Math.max(1, tw - k * 2); if (ww < 1) break; g.fillRect(tx + k, top - sh - k - 1, Math.max(1, tw - k * 2), 1); }
+      const ax = x + Math.floor(bw / 2), ah = 5 + Math.round(hash(s + 0.3) * 9);
+      peak = top - sh - Math.ceil(tw / 2) - ah;
+      g.fillRect(ax, peak, 1, ah + 1);
+      lights.push({ x: ax, y: peak, ph: hash(s + 0.4) * 4 });
+    } else if (type === 1) { // water tank on legs
+      const tx = x + Math.round(bw * (0.2 + hash(s + 0.6) * 0.4));
+      g.fillRect(tx, top - 6, 5, 4); g.fillRect(tx, top - 2, 1, 2); g.fillRect(tx + 4, top - 2, 1, 2);
+      g.fillRect(tx + 1, top - 7, 3, 1);
+    } else if (type === 2 && bw > 10) { // stepped
+      g.fillRect(x + 2, top - 4, bw - 4, 4); g.fillRect(x + 4, top - 7, bw - 8, 3);
+    } else if (type === 3) { // masts
+      g.fillRect(x + 2, top - 8, 1, 8); g.fillRect(x + bw - 4, top - 5, 1, 5); g.fillRect(x + 1, top - 6, 3, 1);
+      lights.push({ x: x + 2, y: top - 8, ph: hash(s + 0.7) * 4 });
+    }
+    // rim light on the left edge + roofline
+    g.fillStyle = d.rim;
+    g.fillRect(x, top, 1, bh); g.fillRect(x, top, bw, 1);
+    // windows
+    const cols = Math.floor((bw - 3) / 3), rows = Math.floor((bh - 4) / 4);
+    for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) {
+      const v = hash(s * 1.7 + c * 13.1 + r * 7.3);
+      const wx = x + 2 + c * 3, wy = top + 3 + r * 4;
+      if (v < d.lit) { g.fillStyle = d.win[v < d.lit * 0.75 ? 0 : 1]; g.fillRect(wx, wy, 1, 2); }
+      else if (v > 0.55) { g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(wx, wy, 1, 2); }
+    }
+    // fire escape down the right side (near + mid layers)
+    if (d.f > 0.1 && hash(s + 0.8) > 0.55 && bh > 24) {
+      g.fillStyle = d.f > 0.3 ? '#2a1561' : d.rim;
+      const fx = x + bw - 1;
+      for (let y = top + 6; y < ph - 6; y += 7) {
+        g.fillRect(fx - 4, y, 6, 1);                               // platform
+        for (let k = 0; k < 6; k++) g.fillRect(fx - 4 + k, y + 1 + k, 1, 1); // ladder
+      }
+    }
+  }
+
+  function drawWorld(now) {
+    const w = world, pg = w.pix.getContext('2d');
+    pg.drawImage(w.sky, 0, 0);
+    w.stars.forEach(st => {
+      const on = Math.sin(now / 700 + st.tw);
+      if (on < -0.3) return;
+      pg.fillStyle = st.c; pg.globalAlpha = on > 0.4 ? 1 : 0.5;
+      pg.fillRect(st.x, st.y, st.big ? 2 : 1, st.big ? 2 : 1);
+    });
+    pg.globalAlpha = 1;
+    w.layers.forEach(ly => {
+      const off = Math.floor(((G.dist * ly.f) / w.P) % ly.L);
+      pg.drawImage(ly.tile, -off, 0); pg.drawImage(ly.tile, ly.L - off, 0);
+      pg.fillStyle = C.pink; // blinking antenna lights
+      ly.lights.forEach(l => {
+        if (Math.floor(now / 650 + l.ph) % 3) return;
+        let lx = l.x - off; if (lx < -2) lx += ly.L;
+        pg.fillRect(lx, l.y, 1, 1);
+      });
+    });
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(w.pix, 0, 0, w.pw * w.P, w.ph * w.P);
+    ctx.restore();
+  }
+
   /* ---------- draw ---------- */
   let boil = 0;
   const j = (n, amp) => (hash(n * 3.17 + boil * 13.1) - 0.5) * amp; // "boiling" hand-drawn wobble
@@ -352,39 +489,7 @@
     ctx.save();
     if (g.shake > 0) ctx.translate(j(1, 18 * g.shake), j(2, 18 * g.shake));
 
-    // sky
-    const sky = ctx.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, '#0c0724'); sky.addColorStop(0.55, '#2b1466'); sky.addColorStop(1, '#8a2c8f');
-    ctx.fillStyle = sky; ctx.fillRect(-30, -30, W + 60, H + 60);
-
-    // stars
-    stars.forEach((st, i) => {
-      const x = ((st.x - g.dist * 0.02) % W + W) % W;
-      ctx.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(now / 700 + st.tw));
-      ctx.fillStyle = i % 9 === 0 ? C.yellow : C.white;
-      ctx.fillRect(x, st.y, st.r, st.r);
-    });
-    ctx.globalAlpha = 1;
-
-    // lime moon with a scribbly outline
-    const mx = W * 0.8, my = H * 0.2, mr = Math.min(W, H) * 0.09;
-    ctx.save();
-    ctx.shadowColor = C.lime; ctx.shadowBlur = 60;
-    ctx.fillStyle = C.lime; ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-    ctx.fillStyle = '#a9d900';
-    [[-0.3, -0.2, 0.18], [0.25, 0.1, 0.13], [-0.05, 0.35, 0.1]].forEach(([a, b, r]) => { ctx.beginPath(); ctx.arc(mx + a * mr, my + b * mr, r * mr, 0, Math.PI * 2); ctx.fill(); });
-    scribbleCircle(mx, my, mr, 5, C.ink, 3);
-
-    // clouds
-    clouds.forEach(cl => {
-      const x = ((cl.x - g.dist * 0.06) % (W + 400) + W + 400) % (W + 400) - 200;
-      ctx.fillStyle = 'rgba(255,170,220,.13)';
-      for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.ellipse(x + k * 46 * cl.s, cl.y + Math.sin(k * 2) * 10, 60 * cl.s, 26 * cl.s, 0, 0, Math.PI * 2); ctx.fill(); }
-    });
-
-    // rooftops
-    layers.forEach((ly, li) => drawRoofs(ly, li, now));
+    drawWorld(now); // pixel-art sky, moon, skyline
 
     // speed lines
     ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 2;
@@ -430,62 +535,6 @@
     g.parts.forEach(p => { ctx.globalAlpha = clamp(p.life * 1.6, 0, 1); ctx.fillStyle = p.c; ctx.fillRect(p.x - p.r / 2, p.y - p.r / 2, p.r, p.r); });
     ctx.globalAlpha = 1;
     ctx.restore();
-  }
-
-  function scribbleCircle(x, y, r, seed, color, lw) {
-    ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.beginPath();
-    for (let i = 0; i <= 28; i++) {
-      const a = (i / 28) * Math.PI * 2.1;
-      const rr = r + j(seed * 50 + i, r * 0.08);
-      i ? ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr) : ctx.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
-    }
-    ctx.stroke();
-  }
-
-  function drawRoofs(ly, li, now) {
-    const off = (G.dist * ly.f) % ly.items.L;
-    const base = H;
-    for (let rep = 0; rep < 2; rep++) {
-      ly.items.list.forEach(b => {
-        const x = b.x - off + rep * ly.items.L;
-        if (x > W + 20 || x + b.w < -20) return;
-        const top = base - b.h;
-        ctx.fillStyle = ly.color;
-        ctx.beginPath();
-        ctx.moveTo(x, base);
-        ctx.lineTo(x, top);
-        if (b.roof === 1) { ctx.lineTo(x + b.w / 2, top - b.w * 0.35); }          // pointy roof
-        ctx.lineTo(x + b.w, top);
-        ctx.lineTo(x + b.w, base);
-        ctx.closePath(); ctx.fill();
-        if (b.roof === 2) { ctx.fillRect(x + b.w * 0.7, top - b.h * 0.18, b.w * 0.12, b.h * 0.18); }     // chimney
-        // hand-drawn edge on the near layer
-        if (li === 1) {
-          ctx.strokeStyle = ly.edge; ctx.lineWidth = 2.5; ctx.beginPath();
-          ctx.moveTo(x + j(b.seed, 3), top + j(b.seed + 1, 3));
-          if (b.roof === 1) ctx.lineTo(x + b.w / 2 + j(b.seed + 2, 3), top - b.w * 0.35 + j(b.seed + 3, 3));
-          ctx.lineTo(x + b.w + j(b.seed + 4, 3), top + j(b.seed + 5, 3));
-          ctx.stroke();
-          // antenna
-          if (b.roof === 3) {
-            ctx.strokeStyle = C.ink; ctx.lineWidth = 3; ctx.beginPath();
-            ctx.moveTo(x + b.w * 0.3, top); ctx.lineTo(x + b.w * 0.3, top - b.h * 0.35);
-            ctx.moveTo(x + b.w * 0.18, top - b.h * 0.28); ctx.lineTo(x + b.w * 0.42, top - b.h * 0.3); ctx.stroke();
-          }
-          // lit windows
-          const cols = Math.max(1, Math.floor(b.w / 34)), rows = Math.max(1, Math.floor(b.h / 40));
-          for (let cx = 0; cx < cols; cx++) for (let ry = 0; ry < rows; ry++) {
-            const on = hash(b.seed * 13 + cx * 7 + ry * 3) > 0.62;
-            if (!on) continue;
-            const flick = hash(b.seed + cx + ry + Math.floor(now / 2000)) > 0.04;
-            ctx.fillStyle = flick ? (hash(b.seed + cx * ry) > 0.8 ? C.pink : C.yellow) : '#3a2a10';
-            ctx.fillRect(x + 10 + cx * 34, top + 14 + ry * 40, 12, 16);
-          }
-        } else {
-          ctx.strokeStyle = ly.edge; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x + b.w, top); ctx.stroke();
-        }
-      });
-    }
   }
 
   function roundRect(x, y, w, h, r) {
@@ -559,32 +608,26 @@
   }
 
   /* ---------- still picture of the world (used by the hero cursor trail in main.js) ----------
-     Paints sky, stars, moon, clouds, rooftops and a few fish + cucumbers onto any 2D canvas.
+     Paints the pixel city (sky, moon, skyline) and a few fish + cucumbers onto any 2D canvas.
      The scene is laid out once per size; `t` (ms) only moves twinkles, window flicker and drift. */
   let still = null;
   function paintStill(target, w, h, t = performance.now()) {
-    const keep = { ctx, W, H, layers, stars, clouds, G };
+    const keep = { ctx, W, H, world, G };
     ctx = target.getContext('2d'); W = w; H = h;
     if (!still || still.w !== w || still.h !== h) {
-      layers = [
-        { f: 0.12, color: '#2a1561', edge: 'rgba(255,62,165,.35)', min: 0.16, max: 0.34, items: genRoofs(0.16, 0.34, 1) },
-        { f: 0.42, color: '#0a0a0a', edge: C.pink, min: 0.07, max: 0.2, items: genRoofs(0.07, 0.2, 2) },
-      ];
-      stars = Array.from({ length: Math.round(W * H / 9000) }, () => ({ x: rand(0, W), y: rand(0, H * 0.75), r: rand(0.6, 2.2), tw: rand(0, 6) }));
-      clouds = Array.from({ length: 6 }, (_, i) => ({ x: rand(0, W), y: rand(H * 0.1, H * 0.55), s: rand(0.6, 1.4), seed: i * 7 }));
       const r = clamp(H * 0.15, 64, 140);
       const items = [];
-      // fish and cucumbers spread over the sky, kept clear of the moon (top right)
-      [[0.12, 0.3], [0.34, 0.16], [0.56, 0.42], [0.9, 0.55], [0.24, 0.62], [0.7, 0.2]].forEach(([x, y], i) =>
+      // fish and cucumbers spread over the sky, kept clear of the moon (right)
+      [[0.12, 0.3], [0.34, 0.16], [0.56, 0.42], [0.9, 0.62], [0.24, 0.62], [0.6, 0.12]].forEach(([x, y], i) =>
         items.push({ type: 'fish', x: W * x, y: H * y, r: r * 0.17, ph: i * 1.7 }));
-      [[0.46, 0.24], [0.8, 0.44], [0.08, 0.5]].forEach(([x, y], i) =>
+      [[0.46, 0.24], [0.88, 0.2], [0.08, 0.5]].forEach(([x, y], i) =>
         items.push({ type: 'cuc', x: W * x, y: H * y, len: r * 0.75, rot: 0.6 + i * 1.9 }));
-      still = { w, h, layers, stars, clouds, items };
+      still = { w, h, world: buildWorld(w, h), items };
     }
-    ({ layers, stars, clouds } = still);
+    world = still.world;
     G = { shake: 0, dist: t * 0.02, lines: [], items: still.items, trail: [], parts: [], size: catSize(), cat: { x: -1e4, y: -1e4, rot: 0, inv: 0 }, zooming: false };
     draw(t);
-    ({ ctx, W, H, layers, stars, clouds, G } = keep);
+    ({ ctx, W, H, world, G } = keep);
   }
 
   window.CatWorld = { open, close, paintStill, get isOpen() { return isOpen; }, get state() { return state; } };
