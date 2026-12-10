@@ -377,10 +377,28 @@
     scribbleCircle(mx, my, mr, 5, C.ink, 3);
 
     // clouds
+    // one puffy shape per cloud: round bumps on top, flat bottom, filled in a single pass
+    // (so the bumps don't overlap into darker blotches)
     clouds.forEach(cl => {
-      const x = ((cl.x - g.dist * 0.06) % (W + 400) + W + 400) % (W + 400) - 200;
+      const s = cl.s, cw = 250 * s, span = W + cw + 200;
+      const x = ((cl.x - g.dist * 0.06) % span + span) % span - cw - 100;
+      const y = cl.y + 22 * s; // flat base line
+      ctx.save();
+      ctx.beginPath(); ctx.rect(x - 60 * s, y - 200 * s, cw + 120 * s, 200 * s); ctx.clip();
       ctx.fillStyle = 'rgba(255,170,220,.13)';
-      for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.ellipse(x + k * 46 * cl.s, cl.y + Math.sin(k * 2) * 10, 60 * cl.s, 26 * cl.s, 0, 0, Math.PI * 2); ctx.fill(); }
+      const n = 4 + (cl.seed % 2);
+      const puffs = [];
+      for (let k = 0; k < n; k++) {
+        const t = (k + 0.5) / n;
+        const r = (26 + 30 * Math.sin(t * Math.PI) + 10 * hash(cl.seed + k)) * s; // biggest in the middle
+        puffs.push([x + t * cw + (hash(cl.seed * 3 + k) - 0.5) * 14 * s, y - r * 0.45, r]);
+      }
+      ctx.beginPath();
+      puffs.forEach(([px, py, r]) => { ctx.moveTo(px + r, py); ctx.arc(px, py, r, 0, Math.PI * 2); });
+      if (ctx.roundRect) ctx.roundRect(x - 6 * s, y - 30 * s, cw + 12 * s, 40 * s, 20 * s); // same path as the puffs
+      else ctx.rect(x - 6 * s, y - 30 * s, cw + 12 * s, 40 * s);
+      ctx.fill();
+      ctx.restore();
     });
 
     // rooftops
